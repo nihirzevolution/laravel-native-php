@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Shop;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -12,7 +13,8 @@ class ProductController extends Controller
      */
     public function index()
     {
-        //
+        $products = Product::with('shop')->get();
+        return view('products.index', compact('products'));
     }
 
     /**
@@ -20,7 +22,9 @@ class ProductController extends Controller
      */
     public function create()
     {
-        //
+        $shops = Shop::all();
+
+        return view('products.create', compact('shops'));
     }
 
     /**
@@ -28,7 +32,8 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        Product::create($request->all());
+        return redirect()->route('products.index');
     }
 
     /**

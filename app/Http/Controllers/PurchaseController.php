@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Product;
 use App\Models\Purchase;
+use App\Models\Shop;
 use Illuminate\Http\Request;
 
 class PurchaseController extends Controller
@@ -12,7 +14,8 @@ class PurchaseController extends Controller
      */
     public function index()
     {
-        //
+        $purchases = Purchase::with('shop', 'product')->latest()->get();
+        return view('purchases.index', compact('purchases'));
     }
 
     /**
@@ -20,7 +23,10 @@ class PurchaseController extends Controller
      */
     public function create()
     {
-        //
+        $shops = Shop::all();
+        $products = Product::all();
+
+        return view('purchases.create', compact('shops', 'products'));
     }
 
     /**
@@ -28,7 +34,21 @@ class PurchaseController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $product = Product::findOrFail($request->product_id);
+
+        $total = $product->price * $request->quantity;
+
+        Purchase::create([
+            'shop_id' => $product->shop_id,
+            'product_id' => $product->id,
+            'quantity' => $request->quantity,
+            'price_at_purchase' => $product->price,
+            'total_amount' => $total,
+            'purchase_date' => $request->purchase_date,
+            'notes' => $request->notes
+        ]);
+
+        return back()->with('success', 'Purchase added');
     }
 
     /**

@@ -12,7 +12,8 @@ class ShopController extends Controller
      */
     public function index()
     {
-        //
+        $shops = Shop::latest()->get();
+        return view('shops.index', compact('shops'));
     }
 
     /**
@@ -20,7 +21,7 @@ class ShopController extends Controller
      */
     public function create()
     {
-        //
+        return view('shops.create');
     }
 
     /**
@@ -28,7 +29,8 @@ class ShopController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        Shop::create($request->all());
+        return redirect()->route('shops.index');
     }
 
     /**
@@ -36,7 +38,10 @@ class ShopController extends Controller
      */
     public function show(Shop $shop)
     {
-        //
+        $purchases = $shop->purchases()->with('product')->latest()->get();
+        $total = $shop->purchases()->sum('total_amount');
+
+        return view('shops.show', compact('shop', 'purchases', 'total'));
     }
 
     /**
@@ -44,7 +49,7 @@ class ShopController extends Controller
      */
     public function edit(Shop $shop)
     {
-        //
+        return view('shops.edit', compact('shop'));
     }
 
     /**
@@ -52,7 +57,8 @@ class ShopController extends Controller
      */
     public function update(Request $request, Shop $shop)
     {
-        //
+        $shop->update($request->all());
+        return redirect()->route('shops.index');
     }
 
     /**
@@ -60,6 +66,7 @@ class ShopController extends Controller
      */
     public function destroy(Shop $shop)
     {
-        //
+        $shop->delete();
+        return back();
     }
 }
