@@ -9,15 +9,25 @@ class UserShopController extends Controller
 {
     public function index()
     {
+        $shops = Shop::all(); // all shops
         $user = auth()->user();
-        $shops = Shop::all();
-        return view('user.shops.index', compact('shops', 'user'));
+
+        // Get the IDs of shops the user already follows
+        $selectedShops = $user->shops ? $user->shops->pluck('id') : collect();
+
+        return view('user.shops.index', compact('shops', 'selectedShops'));
     }
 
     public function store(Request $request)
     {
-        $request->validate(['shop_ids' => 'required|array']);
-        auth()->user()->shops()->sync($request->shop_ids);
-        return redirect()->back()->with('success', 'Your shops updated!');
+        // Accept empty selection
+        $request->validate([
+            'shop_ids' => 'nullable|array'
+        ]);
+
+        // Sync user shops (add/remove as necessary)
+        auth()->user()->shops()->sync($request->shop_ids ?? []);
+
+        return redirect()->back()->with('success', 'Your shops have been updated!');
     }
 }

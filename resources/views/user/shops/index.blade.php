@@ -1,4 +1,5 @@
 @extends('layouts.app')
+
 @section('content')
     <div class="container">
         <h1 class="mb-4">Select Shops You Want to Follow</h1>
@@ -9,17 +10,22 @@
 
         <form action="{{ route('user.shops.store') }}" method="POST">
             @csrf
+
             <div class="mb-3">
                 <label class="form-label">Shops</label>
-                <select name="shop_ids[]" class="form-select" multiple required>
+                <div>
                     @foreach ($shops as $shop)
-                        <option value="{{ $shop->id }}"
-                            {{ auth()->user()->shops->contains($shop->id) ? 'selected' : '' }}>
-                            {{ $shop->shop_name }}
-                        </option>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="shop_ids[]" value="{{ $shop->id }}"
+                                id="shop-{{ $shop->id }}" {{ $selectedShops->contains($shop->id) ? 'checked' : '' }}>
+                            <label class="form-check-label" for="shop-{{ $shop->id }}">
+                                {{ $shop->shop_name }}
+                            </label>
+                        </div>
                     @endforeach
-                </select>
+                </div>
             </div>
+
             <button type="submit" class="btn btn-success">Save</button>
         </form>
     </div>
