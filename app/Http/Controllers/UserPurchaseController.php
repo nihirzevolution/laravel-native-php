@@ -11,7 +11,8 @@ class UserPurchaseController extends Controller
 {
     public function index()
     {
-        $purchases = auth()->user()->purchases()->with('shop')->latest()->get();
+        $user = auth()->user();
+        $purchases = $user->purchases()->with(['shop', 'product'])->orderBy('created_at', 'desc')->get();
 
         return view('user.purchases.index', compact('purchases'));
     }
@@ -28,14 +29,21 @@ class UserPurchaseController extends Controller
     {
         $request->validate([
             'shop_id' => 'required|exists:shops,id',
-            'product_name' => 'required|string|max:255',
-            'amount' => 'required|numeric|min:0',
+            'product_id' => 'required|exists:products,id',
+            'quantity' => 'required|integer|min:1',
+            'notes' => 'nullable|string',
         ]);
 
-        auth()->user()->purchases()->create([
+        $product = Product::findOrFail($request->product_id);
+
+        $purchase = auth()->user()->purchases()->create([
             'shop_id' => $request->shop_id,
-            'product_name' => $request->product_name,
-            'amount' => $request->amount,
+            'product_id' => $request->product_id,
+            'quantity' => $request->quantity,
+            'price_at_purchase' => $product->price,
+            'total_amount' => $product->price * $request->quantity,
+            'purchase_date' => $request->purchase_date ?? now(),
+            'notes' => $request->notes,
         ]);
 
         return redirect()->route('user.purchases.index')->with('success', 'Purchase added successfully!');

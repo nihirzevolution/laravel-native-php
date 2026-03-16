@@ -107,6 +107,10 @@ Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(f
     Route::post('purchases', [UserPurchaseController::class, 'store'])->name('purchases.store');
 });
 
+Route::get('/shops/{shop}/products', function (\App\Models\Shop $shop) {
+    return $shop->products()->select('id', 'product_name', 'price')->get();
+});
+
 // ----------------------
 // Include Additional Settings
 // ----------------------

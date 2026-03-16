@@ -17,7 +17,9 @@
                     <tr>
                         <th>Shop</th>
                         <th>Product Name</th>
-                        <th>Amount</th>
+                        <th>Quantity</th>
+                        <th>Price at Purchase</th>
+                        <th>Total Amount</th>
                         <th>Purchased At</th>
                     </tr>
                 </thead>
@@ -25,8 +27,10 @@
                     @foreach ($purchases as $purchase)
                         <tr>
                             <td>{{ $purchase->shop->shop_name }}</td>
-                            <td>{{ $purchase->product_name }}</td>
-                            <td>${{ number_format($purchase->amount, 2) }}</td>
+                            <td>{{ $purchase->product->product_name }}</td>
+                            <td>{{ $purchase->quantity }}</td>
+                            <td>{{ $purchase->price_at_purchase }}</td>
+                            <td>{{ $purchase->total_amount }}</td>
                             <td>{{ $purchase->created_at->format('Y-m-d H:i') }}</td>
                         </tr>
                     @endforeach
