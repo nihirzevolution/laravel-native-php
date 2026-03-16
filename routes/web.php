@@ -98,11 +98,9 @@ Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(f
 
     // User Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
     // User selects shops they want to follow
     Route::get('shops', [UserShopController::class, 'index'])->name('shops.index');
     Route::post('shops', [UserShopController::class, 'store'])->name('shops.store');
-
     // User Purchases (add purchase for themselves, filtered by selected shops)
     Route::get('purchases', [UserPurchaseController::class, 'index'])->name('purchases.index');
     Route::get('purchases/create', [UserPurchaseController::class, 'create'])->name('purchases.create');

@@ -6,7 +6,7 @@
 
         @if ($errors->any())
             <div class="alert alert-danger">
-                <ul>
+                <ul class="mb-0">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -16,6 +16,7 @@
 
         <form action="{{ route('user.purchases.store') }}" method="POST">
             @csrf
+
             <div class="mb-3">
                 <label class="form-label">Shop</label>
                 <select name="shop_id" class="form-select" required>
@@ -37,6 +38,7 @@
             </div>
 
             <button type="submit" class="btn btn-success">Add Purchase</button>
+            <a href="{{ route('user.purchases.index') }}" class="btn btn-secondary">Back</a>
         </form>
     </div>
 @endsection

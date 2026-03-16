@@ -11,8 +11,7 @@ class UserPurchaseController extends Controller
 {
     public function index()
     {
-        $user = Auth::user();
-        $purchases = $user->purchases()->with('product', 'shop')->latest()->get();
+        $purchases = auth()->user()->purchases()->with('shop')->latest()->get();
 
         return view('user.purchases.index', compact('purchases'));
     }
@@ -20,9 +19,7 @@ class UserPurchaseController extends Controller
     // Show form to create purchase for shops user follows
     public function create()
     {
-        $user = Auth::user();
-        $shops = $user->shops()->with('products')->get();
-
+        $shops = auth()->user()->shops;
         return view('user.purchases.create', compact('shops'));
     }
 
@@ -31,23 +28,16 @@ class UserPurchaseController extends Controller
     {
         $request->validate([
             'shop_id' => 'required|exists:shops,id',
-            'product_id' => 'required|exists:products,id',
-            'quantity' => 'required|integer|min:1',
+            'product_name' => 'required|string|max:255',
+            'amount' => 'required|numeric|min:0',
         ]);
 
-        $product = Product::findOrFail($request->product_id);
-        $total = $product->price * $request->quantity;
-
-        Purchase::create([
+        auth()->user()->purchases()->create([
             'shop_id' => $request->shop_id,
-            'product_id' => $product->id,
-            'user_id' => Auth::id(),
-            'quantity' => $request->quantity,
-            'price_at_purchase' => $product->price,
-            'total_amount' => $total,
-            'purchase_date' => now(),
+            'product_name' => $request->product_name,
+            'amount' => $request->amount,
         ]);
 
-        return redirect()->route('user.purchases.index')->with('success', 'Purchase added successfully.');
+        return redirect()->route('user.purchases.index')->with('success', 'Purchase added successfully!');
     }
 }
