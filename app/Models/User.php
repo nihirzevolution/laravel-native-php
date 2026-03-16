@@ -24,6 +24,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
@@ -59,7 +60,23 @@ class User extends Authenticatable
         return Str::of($this->name)
             ->explode(' ')
             ->take(2)
-            ->map(fn ($word) => Str::substr($word, 0, 1))
+            ->map(fn($word) => Str::substr($word, 0, 1))
             ->implode('');
+    }
+
+    // public function shops()
+    // {
+    //     return $this->belongsToMany(Shop::class, 'shop_user');
+    // }
+
+    public function shop()
+    {
+        return $this->hasOne(Shop::class, 'owner_id');
+    }
+
+    public function purchases()
+    {
+        // User can have many purchases
+        return $this->hasMany(Purchase::class);
     }
 }

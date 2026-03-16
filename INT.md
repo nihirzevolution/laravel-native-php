@@ -856,4 +856,194 @@ If you want, I can show you the **exact database schema used by real SaaS apps**
 
 This will make your project **10x more scalable and production ready**.
 
-Just tell me and I will draw the **perfect architecture for your project**. 🚀
+## Just tell me and I will draw the **perfect architecture for your project**. 🚀
+
+## Plan
+
+Perfect ✅ — since your current system only allows **users to add purchases**, we can plan a **full architecture upgrade** step by step so that it will support:
+
+- **Admin** (full control)
+- **Shop Owner** (manage their shop, products, and purchases for users)
+- **Users** (can select shops, add purchases, see what owner added)
+- **Collaborative purchases** (both owner and user can add, visible to both)
+
+Here’s the **full plan** before we start coding.
+
+---
+
+# 1️⃣ Roles
+
+We will have **3 roles** in the system:
+
+| Role           | Abilities                                                                                          |
+| -------------- | -------------------------------------------------------------------------------------------------- |
+| **Admin**      | Full access: create shops, create owners, see all users, all purchases                             |
+| **Shop Owner** | Can add products, see only their shop’s purchases, add purchases for users who selected their shop |
+| **User**       | Can select shops, add purchases, see their purchases including ones added by owner                 |
+
+---
+
+# 2️⃣ Database Structure
+
+### users table
+
+Add a `role` column:
+
+```sql
+id | name | email | password | role
+```
+
+Roles: `admin`, `owner`, `user`
+
+---
+
+### shops table
+
+```sql
+id | shop_name | owner_id | location
+```
+
+- `owner_id` → user id of the Shop Owner
+
+---
+
+### products table
+
+```sql
+id | shop_id | product_name | price
+```
+
+- Product belongs to a shop
+
+---
+
+### purchases table (updated)
+
+```sql
+id | user_id | shop_id | product_id | quantity | price_at_purchase | total_amount | purchase_date | created_by | notes
+```
+
+- `user_id` → the user for whom the purchase was recorded
+- `created_by` → the **user/owner who added the purchase** (can reference `users.id`)
+- Both user and owner can create purchases
+
+---
+
+### shop_user pivot table
+
+```sql
+user_id | shop_id
+```
+
+- This stores **which shops a user selected**, so users only see relevant shops
+- Shop owners only see users linked to their shop
+
+---
+
+# 3️⃣ Relationships
+
+- **User**
+    - belongs to many shops (`shop_user`)
+    - has many purchases
+
+- **Shop Owner**
+    - has one shop
+    - has many products
+    - has many purchases (through shop → users)
+
+- **Shop**
+    - belongs to owner
+    - has many products
+    - has many purchases
+
+- **Product**
+    - belongs to shop
+    - has many purchases
+
+- **Purchase**
+    - belongs to user
+    - belongs to product
+    - belongs to shop
+    - has `created_by` to track who added
+
+---
+
+# 4️⃣ Permissions / Middleware
+
+We will create middleware:
+
+- `AdminMiddleware` → admin-only pages
+- `OwnerMiddleware` → owner-only pages
+- `UserMiddleware` → user-only pages
+
+---
+
+# 5️⃣ Purchase Flow
+
+### User adds purchase:
+
+1. User logs in
+2. Select shop (from their chosen shops)
+3. Select product → price auto-filled
+4. Enter quantity → total auto-calculated
+5. Save → `created_by` = user_id
+
+---
+
+### Owner adds purchase:
+
+1. Owner logs in
+2. Select user (only users linked to their shop)
+3. Select product → price auto-filled
+4. Enter quantity → total auto-calculated
+5. Save → `created_by` = owner_id
+
+---
+
+### Viewing Purchases
+
+- **User** → sees purchases for **selected shops**, both added by self and owner
+- **Owner** → sees purchases for their shop, grouped by users
+- **Admin** → sees all purchases
+
+---
+
+# 6️⃣ Additional Features
+
+- **Quick +1 purchase buttons** (mobile-friendly)
+- **Monthly summary per shop**
+- **Optional status field**: Pending / Paid
+- **Filter by shop / user** for owner dashboard
+
+---
+
+# 7️⃣ Steps to Implement
+
+1. Add **roles** to `users` table
+2. Add `owner_id` to `shops` table
+3. Create `shop_user` pivot table
+4. Update `purchases` table (`user_id`, `created_by`)
+5. Create **middleware** for role-based access
+6. Update **controllers** to filter data based on role
+7. Update **purchase create page**:
+    - Owner selects user
+    - User selects shop
+    - Product selection auto-fills price
+
+8. Update **dashboard** per role
+
+---
+
+# ✅ Outcome
+
+- Users can only see **their selected shops**
+- Shop owners only see **their shop and relevant users**
+- Both user and owner can **add purchases**
+- Ledger is **synchronized** and transparent
+- Admin has **full control**
+
+---
+
+If you want, I can now **draw the exact Laravel database + model structure** for this upgrade and provide **updated controllers/routes/views**, so we can implement it **step by step** without breaking your existing system.
+
+Do you want me to do that next?

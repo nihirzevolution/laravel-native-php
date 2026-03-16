@@ -16,7 +16,8 @@ class Purchase extends Model
         'price_at_purchase',
         'total_amount',
         'purchase_date',
-        'notes'
+        'notes',
+        'user_id'
     ];
 
     public function shop()
@@ -27,5 +28,10 @@ class Purchase extends Model
     public function product()
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 }

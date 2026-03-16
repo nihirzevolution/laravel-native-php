@@ -21,14 +21,14 @@
                             <td>{{ $purchase->shop->shop_name }}</td>
                             <td>{{ number_format($purchase->price, 2) }}</td>
                             <td>
-                                <a href="{{ route('purchases.edit', $purchase->id) }}" class="btn btn-sm btn-warning">Edit</a>
-                                <form action="{{ route('purchases.destroy', $purchase->id) }}" method="POST"
+                                {{-- <a href="{{ route('purchases.edit', $purchase->id) }}" class="btn btn-sm btn-warning">Edit</a> --}}
+                                {{-- <form action="{{ route('purchases.destroy', $purchase->id) }}" method="POST"
                                     style="display:inline-block;">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-danger"
                                         onclick="return confirm('Are you sure you want to delete this product?')">Delete</button>
-                                </form>
+                                </form> --}}
                             </td>
                         </tr>
                     @endforeach
