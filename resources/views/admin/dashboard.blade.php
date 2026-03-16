@@ -45,15 +45,5 @@
                 </div>
             </div>
         </div>
-
-        <!-- Optional: Quick Links -->
-        <div class="mt-5">
-            <h4>Quick Actions</h4>
-            <div class="d-flex gap-3 flex-wrap">
-                <a href="{{ route('admin.shops.index') }}" class="btn btn-primary">Manage Shops</a>
-                <a href="{{ route('admin.owners.index') }}" class="btn btn-success">Manage Owners</a>
-                <a href="{{ route('admin.users.index') }}" class="btn btn-info">Manage Users</a>
-            </div>
-        </div>
     </div>
 @endsection
